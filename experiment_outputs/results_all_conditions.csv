@@ -1,0 +1,16 @@
+program,condition,coverage_pct,passed,failed,errors,total
+calculator,MANUAL,100.0,10,0,0,10
+calculator,AI_ONLY,100.0,13,0,0,13
+string_utils,MANUAL,100.0,10,0,0,10
+string_utils,AI_ONLY,100.0,4,0,0,4
+grade_classifier,MANUAL,100.0,11,0,0,11
+grade_classifier,AI_ONLY,100.0,4,0,0,4
+bank_account,MANUAL,100.0,9,0,0,9
+bank_account,AI_ONLY,100.0,8,0,0,8
+temperature_converter,MANUAL,100.0,10,0,0,10
+temperature_converter,AI_ONLY,100.0,4,0,0,4
+calculator,AI_HUMAN,100.0,13,0,0,13
+string_utils,AI_HUMAN,100.0,4,0,0,4
+grade_classifier,AI_HUMAN,100.0,4,0,0,4
+bank_account,AI_HUMAN,100.0,8,0,0,8
+temperature_converter,AI_HUMAN,100.0,4,0,0,4

@@ -1,0 +1,194 @@
+
+======================================================================
+MUTATION TESTING: test_manual_bank_account.py
+======================================================================
+
+======================================================================
+PREPARING WSL2 EXPERIMENT
+======================================================================
+Windows source : D:\AITests\experiment_outputs\bank_account_src.py
+Windows tests  : D:\AITests\experiment_outputs\test_manual_bank_account.py
+WSL project    : /home/hp/mutmut-project_manual
+
+WSL2 experiment files:
+total 24
+drwxr-xr-x 2 hp hp 4096 Nov 28 08:20 .
+drwxr-x--- 9 hp hp 4096 Nov 28 08:20 ..
+-rwxr-xr-x 1 hp hp  708 Nov 28 08:20 bank_account_src.py
+-rw-r--r-- 1 hp hp   97 Nov 28 08:20 pytest.ini
+-rw-r--r-- 1 hp hp  132 Nov 28 08:20 setup.cfg
+-rwxr-xr-x 1 hp hp 1142 Nov 28 08:20 test_manual_bank_account.py
+
+
+[1/5] BASELINE PYTEST
+----------------------------------------------------------------------
+.........                                                                [100%]
+9 passed in 0.02s
+
+
+[2/5] VERIFYING SOURCE MODULE
+----------------------------------------------------------------------
+SOURCE IMPORT: OK
+SOURCE PATH: /home/hp/mutmut-project_manual/bank_account_src.py
+
+
+[3/5] VERIFYING TEST MODULE
+----------------------------------------------------------------------
+TEST MODULE IMPORT: OK
+TEST MODULE: /home/hp/mutmut-project_manual/test_manual_bank_account.py
+
+
+[4/5] RUNNING MUTMUT
+----------------------------------------------------------------------
+RETURN CODE: 0
+
+--- MUTMUT OUTPUT ---
+
+
+⠋ Generating mutants
+⠙ Generating mutants
+⠹ Generating mutants
+⠸ Generating mutants
+⠼ Generating mutants
+⠴ Generating mutants
+⠦ Generating mutants
+⠧ Generating mutants
+⠇ Generating mutants
+⠏ Generating mutants
+⠋ Generating mutants
+⠙ Generating mutants
+⠹ Generating mutants
+⠸ Generating mutants
+⠼ Generating mutants
+⠴ Generating mutants
+⠦ Generating mutants
+⠧ Generating mutants
+⠇ Generating mutants
+⠏ Generating mutants
+⠋ Generating mutants
+⠙ Generating mutants
+⠹ Generating mutants
+⠸ Generating mutants
+⠼ Generating mutants
+⠴ Generating mutants
+⠦ Generating mutants
+⠧ Generating mutants
+⠇ Generating mutants
+⠏ Generating mutants
+⠋ Generating mutants
+⠙ Generating mutants
+⠹ Generating mutants
+⠸ Generating mutants
+⠼ Generating mutants
+⠴ Generating mutants
+⠦ Generating mutants
+⠧ Generating mutants
+⠇ Generating mutants
+    done in 100ms (1 files mutated, 0 ignored, 0 unmodified)
+
+⠧ Running stats     
+⠇ Running stats
+⠏ Running stats
+⠋ Running stats
+⠙ Running stats
+⠹ Running stats
+⠸ Running stats
+⠼ Running stats
+⠴ Running stats
+⠦ Running stats
+⠧ Running stats
+⠇ Running stats
+⠏ Running stats
+⠋ Running stats
+    done
+
+⠙ Running clean tests
+⠹ Running clean tests
+⠸ Running clean tests
+⠼ Running clean tests
+⠴ Running clean tests
+⠦ Running clean tests
+⠧ Running clean tests
+⠇ Running clean tests
+⠏ Running clean tests
+⠋ Running clean tests
+⠙ Running clean tests
+⠹ Running clean tests
+⠸ Running clean tests
+⠼ Running clean tests
+    done
+
+⠴ Running forced fail test
+⠦ Running forced fail test
+⠧ Running forced fail test
+⠇ Running forced fail test
+⠏ Running forced fail test
+⠋ Running forced fail test
+⠙ Running forced fail test
+⠹ Running forced fail test
+⠸ Running forced fail test
+⠼ Running forced fail test
+⠴ Running forced fail test
+⠦ Running forced fail test
+⠧ Running forced fail test
+⠇ Running forced fail test
+⠏ Running forced fail test
+⠋ Running forced fail test
+    done
+Running mutation testing
+
+⠙ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠹ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠸ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠼ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠴ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠦ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠧ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠇ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠏ 0/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠋ 1/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 1  🔇 0  🧙 0
+⠙ 2/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 2  🔇 0  🧙 0
+⠹ 3/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 3  🔇 0  🧙 0
+⠸ 4/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 4  🔇 0  🧙 0
+⠼ 5/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 5  🔇 0  🧙 0
+⠴ 6/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 6  🔇 0  🧙 0
+⠦ 7/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 7  🔇 0  🧙 0
+⠧ 8/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 8  🔇 0  🧙 0
+⠇ 9/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 9  🔇 0  🧙 0
+⠏ 10/31  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 10  🔇 0  🧙 0
+⠋ 11/31  🎉 1 🫥 0  ⏰ 0  🤔 0  🙁 10  🔇 0  🧙 0
+⠙ 12/31  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 10  🔇 0  🧙 0
+⠹ 13/31  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 11  🔇 0  🧙 0
+⠸ 14/31  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 12  🔇 0  🧙 0
+⠼ 15/31  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 13  🔇 0  🧙 0
+⠴ 16/31  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 14  🔇 0  🧙 0
+⠦ 17/31  🎉 2 🫥 0  ⏰ 0  🤔 0  🙁 15  🔇 0  🧙 0
+⠧ 18/31  🎉 3 🫥 0  ⏰ 0  🤔 0  🙁 15  🔇 0  🧙 0
+⠇ 19/31  🎉 3 🫥 0  ⏰ 0  🤔 0  🙁 16  🔇 0  🧙 0
+⠏ 20/31  🎉 3 🫥 0  ⏰ 0  🤔 0  🙁 17  🔇 0  🧙 0
+⠋ 21/31  🎉 3 🫥 0  ⏰ 0  🤔 0  🙁 18  🔇 0  🧙 0
+⠙ 22/31  🎉 3 🫥 0  ⏰ 0  🤔 0  🙁 19  🔇 0  🧙 0
+⠹ 31/31  🎉 8 🫥 0  ⏰ 0  🤔 0  🙁 23  🔇 0  🧙 0
+66.52 mutations/second
+
+
+[5/5] EXTRACTING MUTATION STATISTICS
+----------------------------------------------------------------------
+
+--- MUTMUT STATISTICS ---
+Saved CI/CD stats to mutants/mutmut-cicd-stats.json
+
+
+======================================================================
+MUTATION TESTING RESULTS
+======================================================================
+Total mutants  : 31
+Killed         : 8
+Survived       : 23
+Not checked    : 0
+Timeout        : 0
+Suspicious     : 0
+Skipped        : 0
+Type checked   : 0
+
+Mutation score : 25.81%

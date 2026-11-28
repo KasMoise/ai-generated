@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Test Cases Lab</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2335;
+    --border: #2a2f45;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font: 'Segoe UI', system-ui, sans-serif;
+    --mono: 'Cascadia Code', 'Fira Code', monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f8fafc; --surface: #fff; --surface2: #f1f5f9;
+      --border: #e2e8f0; --text: #1e293b; --muted: #94a3b8;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text);
+         min-height: 100vh; padding-top: env(safe-area-inset-top,0px); }
+
+  /* ── NAV ───────────────────────────────────────────────── */
+  nav { background: var(--surface); border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: 0; position: sticky; top: 0; z-index: 100;
+        padding: 0 24px; }
+  .nav-brand { font-size: 15px; font-weight: 700; color: var(--accent); padding: 14px 0;
+               margin-right: auto; letter-spacing: -.3px; white-space: nowrap; }
+  .nav-brand span { color: var(--text); font-weight: 400; }
+  .tab { padding: 14px 18px; font-size: 13px; font-weight: 500; color: var(--muted);
+         border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent;
+         transition: color .15s, border-color .15s; white-space: nowrap; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* ── LAYOUT ─────────────────────────────────────────────── */
+  .page { display: none; padding: 28px 24px; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── CARDS ──────────────────────────────────────────────── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+          padding: 20px; margin-bottom: 20px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--muted);
+                text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  /* ── FORM ELEMENTS ──────────────────────────────────────── */
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; }
+  select, textarea, input[type=text], input[type=number] {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; color: var(--text); font-family: var(--font); font-size: 13px;
+    padding: 9px 12px; outline: none; transition: border-color .15s; }
+  select:focus, textarea:focus, input:focus { border-color: var(--accent); }
+  textarea { font-family: var(--mono); font-size: 12px; resize: vertical; }
+
+  /* ── BUTTONS ─────────────────────────────────────────────── */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px;
+         border-radius: 7px; font-size: 13px; font-weight: 600; border: none;
+         cursor: pointer; transition: opacity .15s, transform .1s; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ── STATUS PILLS ────────────────────────────────────────── */
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+          font-weight: 600; }
+  .pill-green { background: rgba(52,211,153,.15); color: var(--green); }
+  .pill-amber { background: rgba(251,191,36,.15); color: var(--amber); }
+  .pill-red { background: rgba(248,113,113,.15); color: var(--red); }
+  .pill-blue { background: rgba(79,142,247,.15); color: var(--accent); }
+
+  /* ── METRIC BOXES ────────────────────────────────────────── */
+  .metric { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+            padding: 14px 16px; }
+  .metric-val { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+  .metric-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── TABLE ───────────────────────────────────────────────── */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th { text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600;
+             color: var(--muted); border-bottom: 1px solid var(--border); }
+  .tbl td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: var(--surface2); }
+
+  /* ── CODE BLOCK ──────────────────────────────────────────── */
+  pre { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+        padding: 14px; font-family: var(--mono); font-size: 12px; overflow-x: auto;
+        color: var(--text); line-height: 1.6; white-space: pre-wrap; }
+
+  /* ── LOG ─────────────────────────────────────────────────── */
+  #run-log { background: #0a0c12; border: 1px solid var(--border); border-radius: 8px;
+             padding: 14px; font-family: var(--mono); font-size: 12px;
+             height: 220px; overflow-y: auto; color: #94a3b8; }
+  .log-ok   { color: var(--green); }
+  .log-err  { color: var(--red); }
+  .log-info { color: var(--accent); }
+
+  /* ── CHART WRAPPER ───────────────────────────────────────── */
+  .chart-wrap { position: relative; height: 260px; }
+
+  /* ── PLANNER CHECKLIST ───────────────────────────────────── */
+  .check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0;
+                border-bottom: 1px solid var(--border); }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type=checkbox] { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  .check-item label { margin: 0; font-size: 13px; color: var(--text); cursor: pointer; line-height: 1.5; }
+  .check-item .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SPINNER ─────────────────────────────────────────────── */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3);
+             border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .section-sub   { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+
+  .badge-cond { display: inline-block; padding: 1px 8px; border-radius: 4px;
+                font-size: 11px; font-weight: 700; }
+  .badge-manual { background: rgba(167,139,250,.15); color: var(--accent2); }
+  .badge-ai     { background: rgba(79,142,247,.15); color: var(--accent); }
+  .badge-ai-h   { background: rgba(52,211,153,.15); color: var(--green); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">AI Test Cases <span>Lab — Ollama</span></div>
+  <button class="tab active" onclick="showPage('run',this)">▶ Run Experiment</button>
+  <button class="tab" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+  <button class="tab" onclick="showPage('aihuman',this)">👤 AI_HUMAN</button>
+  <button class="tab" onclick="showPage('planner',this)">📋 Study Planner</button>
+</nav>
+
+<!-- ══════════════════ PAGE 1: RUN ══════════════════ -->
+<div id="page-run" class="page active">
+  <div class="section-title">Run Experiment</div>
+  <div class="section-sub">Generate test cases via Ollama (same model as in the notebook: qwen2.5-coder:7b) — inspect output, copy to notebook, then import real metrics into the Dashboard.</div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">Notebook ↔ App Workflow</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px">
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">1️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Generate</div>
+        <div style="color:var(--muted)">App (Ollama) or notebook cell 4 — same model: <code>qwen2.5-coder:7b</code></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">2️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Execute</div>
+        <div style="color:var(--muted)">Notebook cell 5 → pytest + coverage on <code>*_src.py</code></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">3️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Mutate</div>
+        <div style="color:var(--muted)">Notebook cell 9 → mutmut via WSL2 on <code>D:\AITests</code></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">4️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Visualise</div>
+        <div style="color:var(--muted)">Paste <code>df</code> or <code>df_effort</code> CSV → Dashboard tab</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Configuration</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--green);">
+          🟢 <strong>Ollama (local)</strong> — no API key, no cost, no internet needed.<br>
+          Make sure <code>ollama serve</code> is running in a terminal before clicking Generate.
+        </div>
+        <div>
+          <label>Ollama Base URL</label>
+          <input type="text" id="ollama-url" value="http://localhost:11434" placeholder="http://localhost:11434" />
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Change only if you run Ollama on a different port or machine.</div>
+        </div>
+        <div>
+          <label>Model</label>
+          <select id="ollama-model">
+            <option value="qwen2.5-coder:7b">qwen2.5-coder:7b (used in notebook — recommended)</option>
+            <option value="llama3.1">llama3.1</option>
+            <option value="codellama:7b">codellama:7b</option>
+            <option value="mistral">mistral</option>
+          </select>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Must match a model you have pulled: <code>ollama pull qwen2.5-coder:7b</code></div>
+        </div>
+        <div>
+          <label>Target Program</label>
+          <select id="prog-select">
+            <option value="calculator">calculator.py — Arithmetic ops</option>
+            <option value="string_utils">string_utils.py — String helpers</option>
+            <option value="grade_classifier">grade_classifier.py — Letter grades</option>
+            <option value="bank_account">bank_account.py — BankAccount class</option>
+            <option value="temperature_converter">temperature_converter.py — Unit conversion</option>
+          </select>
+        </div>
+        <div>
+          <label>Condition</label>
+          <select id="cond-select">
+            <option value="ai_only">AI Only</option>
+            <option value="ai_human">AI + Human Review (shows AI output for review)</option>
+          </select>
+        </div>
+        <div>
+          <label>Custom Prompt Suffix (optional)</label>
+          <textarea id="prompt-extra" rows="2" placeholder="e.g. Focus on boundary values..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="run-btn" onclick="runExperiment()">
+          ▶ Generate via Ollama
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Source Code Preview</div>
+      <pre id="source-preview" style="height:240px;overflow-y:auto"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Execution Log</div>
+    <div id="run-log"><span class="log-info">Ready. Select a program and click Run.</span></div>
+  </div>
+
+  <div class="card" id="generated-card" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="card-title" style="margin:0">Generated Test Cases</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="sendToAIHuman()">→ Use as AI_HUMAN baseline</button>
+        <button class="btn btn-ghost" onclick="copyTests()">Copy</button>
+      </div>
+    </div>
+    <pre id="generated-code" style="max-height:320px;overflow-y:auto"></pre>
+  </div>
+
+  <div id="run-metrics" style="display:none">
+    <div class="card">
+      <div class="card-title">Session Metrics</div>
+      <div class="grid3">
+        <div class="metric">
+          <div class="metric-val" id="m-tests">—</div>
+          <div class="metric-label">Test Cases Generated</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-time">—</div>
+          <div class="metric-label">Generation Time (s)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-valid">—</div>
+          <div class="metric-label">Estimated Valid Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE 2: DASHBOARD ══════════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="section-title">Results Dashboard</div>
+  <div class="section-sub">Compare testing effectiveness across all conditions. Load the real results of your notebook run, or import a fresh CSV.</div>
+
+  <div class="card">
+    <div class="card-title">Import Results from Notebook</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Paste the CSV output from your notebook's summary table, or click "Load notebook results" to load the values measured in your last notebook run (qwen2.5-coder:7b, 5 programs).</p>
+    <textarea id="csv-import" rows="6" placeholder="Paste notebook output — two formats supported:
+
+Format 1 (df summary): program,condition,coverage_pct,passed,failed,total
+Format 2 (df_effort):  program,manual_tests,ai_tests,ai_gen_time_s,ai_manual_ratio
+
+Example:
+calculator,MANUAL,92.3,10,0,10
+calculator,AI_ONLY,78.5,5,0,5"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-primary" onclick="loadCSV()">Import CSV</button>
+      <button class="btn btn-primary" onclick="loadNotebookResults()">Load notebook results</button>
+      <button class="btn btn-ghost" onclick="clearData()">Clear</button>
+    </div>
+    <div id="import-msg" style="font-size:12px;margin-top:8px;color:var(--green);display:none"></div>
+  </div>
+
+  <div style="background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.25);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--accent);margin-bottom:12px;line-height:1.6">
+    ℹ️ <strong>Coverage:</strong> now measured on each program's source module only (<code>--cov=&lt;program&gt;_src</code>). It reaches 100% for every MANUAL suite and for most AI suites,
+    so it no longer separates the conditions — the mutation score does. Coverage counts executed lines, even when an assertion fails.
+  </div>
+  <div style="background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--green);margin-bottom:16px;line-height:1.6">
+    ✅ <strong>Mutation testing (WSL2):</strong> measured for <strong>7 of 10</strong> program × condition pairs. The 3 missing AI_ONLY runs (string_utils, grade_classifier, temperature_converter) failed before mutation: the AI suite contains a failing test and mutmut needs a passing baseline. These are the tests the AI_HUMAN review should fix.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Coverage Summary</div>
+    <div class="grid3" id="summary-metrics">
+      <div class="metric">
+        <div class="metric-val" id="d-avg-cov-manual">—</div>
+        <div class="metric-label"><span class="badge-cond badge-manual">MANUAL</span> Avg Coverage</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="d-avg-cov-ai">—</div>
+        <div class="metric-label"><span class="badge-cond badge-ai">AI ONLY</span> Avg Coverage</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="d-avg-cov-aih">—</div>
+        <div class="metric-label"><span class="badge-cond badge-ai-h">AI + HUMAN</span> Avg Coverage</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Coverage by Program</div>
+      <div class="chart-wrap"><canvas id="chart-cov"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Mutation Score by Program</div>
+      <div class="chart-wrap"><canvas id="chart-mut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Test Count vs. Valid Rate</div>
+      <div class="chart-wrap"><canvas id="chart-count"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Developer Effort (minutes)</div>
+      <div class="chart-wrap"><canvas id="chart-effort"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Full Results Table</div>
+    <div style="overflow-x:auto">
+      <table class="tbl" id="results-table">
+        <thead>
+          <tr>
+            <th>Program</th><th>Condition</th><th>Coverage %</th>
+            <th>Mutation Score</th><th>Tests</th><th>Valid %</th>
+            <th>Effort (min)</th><th>Redundant</th>
+          </tr>
+        </thead>
+        <tbody id="results-tbody">
+          <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">
+            Click "Load notebook results" to populate the dashboard
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE: AI_HUMAN ══════════════════ -->
+<div id="page-aihuman" class="page">
+  <div class="section-title">AI_HUMAN — AI tests reviewed by a human</div>
+  <div class="section-sub">Third condition: start from the AI-generated tests, let a human review and correct them, and measure the effort (time) and the amount of correction.</div>
+
+  <div class="card">
+    <div class="card-title">Workflow</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px">
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">1️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Baseline</div>
+        <div style="color:var(--muted)">Keep the AI tests untouched (Run tab → “Use as AI_HUMAN baseline”, or paste them below)</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">2️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Review</div>
+        <div style="color:var(--muted)">Start the clock, edit the tests in your editor, stop the clock</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">3️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Count</div>
+        <div style="color:var(--muted)">Paste baseline + reviewed tests → modified / removed / added</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:10px">
+        <div style="font-size:18px">4️⃣</div>
+        <div style="font-weight:600;margin:4px 0">Measure</div>
+        <div style="color:var(--muted)">Notebook section 6b runs the tests (coverage, validity) — import <code>aihuman_effort.csv</code> here</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">
+      <strong style="color:var(--text)">Fairness rule:</strong> the reviewer sees exactly what the AI saw — source code and requirements, nothing else.
+      The notebook (cells 6b-1 to 6b-4) is the reference for the final numbers (AST comparison); this tab is a browser version for quick checks, plus visualisation.
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Review timer</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label>Program</label>
+          <select id="ah-program" onchange="ahRenderInfo()"></select>
+        </div>
+        <div>
+          <label>Reviewer</label>
+          <input type="text" id="ah-reviewer" value="reviewer_1" placeholder="reviewer_1" />
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="ah-start-btn" onclick="ahStart()">▶ Start review</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Breaks: stop and start again — sessions of the same program are summed. The clock keeps running if you close the page.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Information given to the AI (same for the reviewer)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px" id="ah-req"></div>
+      <pre id="ah-info" style="max-height:200px;overflow-y:auto"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Running reviews</div>
+    <div id="ah-running"></div>
+    <div class="card-title" style="margin-top:18px">Time log</div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Program</th><th>Reviewer</th><th>Start</th><th>Stop</th><th>Minutes</th><th>Notes</th></tr></thead>
+        <tbody id="ah-log-body"></tbody>
+      </table>
+    </div>
+    <div id="ah-log-totals" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn btn-ghost" onclick="ahExportLog()">Export log CSV</button>
+      <button class="btn btn-ghost" onclick="ahClearLog()">Clear log</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Corrections counter</div>
+    <div style="max-width:320px;margin-bottom:12px">
+      <label>Program</label>
+      <select id="ah-cprog"></select>
+    </div>
+    <div class="grid2">
+      <div>
+        <label>AI baseline tests (as generated)</label>
+        <textarea id="ah-baseline" rows="10" placeholder="def test_add(): assert add(2, 3) == 5&#10;..."></textarea>
+      </div>
+      <div>
+        <label>Reviewed tests (AI_HUMAN)</label>
+        <textarea id="ah-reviewed" rows="10" placeholder="Paste the corrected version here"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn btn-primary" onclick="ahCount()">Count corrections</button>
+      <button class="btn btn-ghost" id="ah-save-btn" onclick="ahSaveCorr()" disabled>Save to results</button>
+    </div>
+    <div id="ah-count-result" style="margin-top:14px"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">
+      You can paste whole test files: only <code>def test_*</code> functions are compared. Comments and spacing are ignored.
+      This is a text-level comparison; the notebook compares syntax trees and stays the reference for the final numbers.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Results: effort and corrections</div>
+    <label>Import from the notebook (<code>aihuman_effort.csv</code>) — optional</label>
+    <textarea id="ah-import" rows="4" placeholder="program,tests_ai,tests_aihuman,unchanged,modified,assertion_fixes,removed,added,renamed,corrections,correction_rate_pct,ai_gen_time_s,review_min,total_min"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-primary" onclick="ahImport()">Import CSV</button>
+      <button class="btn btn-ghost" onclick="ahClearResults()">Clear results</button>
+    </div>
+    <div id="ah-import-msg" style="font-size:12px;margin-top:8px;color:var(--green);display:none"></div>
+    <div style="overflow-x:auto;margin-top:14px">
+      <table class="tbl">
+        <thead><tr>
+          <th>Program</th><th>Tests AI</th><th>Tests AI_HUMAN</th><th>Modified</th><th>Assert fixes</th>
+          <th>Removed</th><th>Added</th><th>Corrections</th><th>Rate</th><th>AI gen (s)</th><th>Review (min)</th>
+        </tr></thead>
+        <tbody id="ah-results-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Corrections per program</div>
+      <div class="chart-wrap"><canvas id="chart-ah-corr"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Effort per program (minutes)</div>
+      <div class="chart-wrap"><canvas id="chart-ah-effort"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE 3: PLANNER ══════════════════ -->
+<div id="page-planner" class="page">
+  <div class="section-title">Study Planner &amp; Methodology</div>
+  <div class="section-sub">Answer your supervisor's refinement questions and track your study design decisions.</div>
+
+  <div class="card">
+    <div class="card-title">Supervisor's Refinement Questions</div>
+    <div id="questions-list"></div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="saveDecisions()">Save Decisions</button>
+      <button class="btn btn-ghost" onclick="exportDecisions()">Export as Text</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Scope Checklist (Supervisor Recommendations)</div>
+    <div id="scope-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Threats to Validity</div>
+    <div class="grid2">
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:8px">Internal Validity</p>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;padding-left:18px">
+          <li>Fairness: same source code + requirements for all conditions</li>
+          <li>Tester skill variation in manual condition</li>
+          <li>Prompt sensitivity — single fixed prompt limits generalisability</li>
+          <li>Equivalent mutants inflate survival rate</li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:8px">External Validity</p>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.8;padding-left:18px">
+          <li>Small programs — may not reflect real-world complexity</li>
+          <li>Python only — may not generalise to other languages</li>
+          <li>Single model — results tied to qwen2.5-coder:7b (Ollama)</li>
+          <li>Mutation testing via WSL2 — path dependency on D:\AITests\experiment_outputs</li>
+          <li>One-semester scope limits repetitions</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Experimental Design Summary</div>
+    <table class="tbl">
+      <thead>
+        <tr><th>Dimension</th><th>Decision</th><th>Rationale</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Programs</td><td>5 small Python modules</td><td>Covers different complexity levels</td></tr>
+        <tr><td>Framework</td><td>pytest + pytest-cov</td><td>Coverage via --cov=source_src.py</td></tr>
+        <tr><td>Mutation tool</td><td>mutmut via WSL2</td><td>Linux venv, Windows paths via /mnt/d/</td></tr>
+        <tr><td>Notebook model</td><td>qwen2.5-coder:7b (Ollama, fixed)</td><td>Local, reproducible, no cost</td></tr>
+        <tr><td>App model</td><td>qwen2.5-coder:7b via Ollama (same as notebook)</td><td>Local, no cost, consistent with notebook results</td></tr>
+        <tr><td>Conditions</td><td>MANUAL / AI_ONLY / AI_HUMAN (tooling ready, review sessions pending)</td><td>Mirrors supervisor recommendation</td></tr>
+        <tr><td>Primary metrics</td><td>coverage_pct, valid_rate, ai_gen_time_s</td><td>Objective + automatable via notebook</td></tr>
+        <tr><td>Mutation path</td><td>D:\AITests\experiment_outputs</td><td>WSL2: /mnt/d/AITests/experiment_outputs</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════════════════════
+const PROGRAMS = {
+  calculator: {
+    code: `def add(a, b): return a + b
+def subtract(a, b): return a - b
+def multiply(a, b): return a * b
+def divide(a, b):
+    if b == 0:
+        raise ValueError("Division by zero")
+    return a / b`,
+    requirements: "Supports addition, subtraction, multiplication, and division. Division by zero raises ValueError."
+  },
+  string_utils: {
+    code: `def reverse_string(s): return s[::-1]
+
+def is_palindrome(s):
+    s = s.lower().replace(" ", "")
+    return s == s[::-1]
+
+def count_vowels(s):
+    return sum(1 for c in s.lower() if c in 'aeiou')
+
+def capitalize_words(s):
+    return ' '.join(word.capitalize() for word in s.split())`,
+    requirements: "String utilities: reverse, palindrome check (case-insensitive, ignores spaces), vowel count, word capitalization."
+  },
+  grade_classifier: {
+    code: `def classify_grade(score):
+    if not (0 <= score <= 100):
+        raise ValueError("Score must be between 0 and 100")
+    if score >= 90: return 'A'
+    if score >= 80: return 'B'
+    if score >= 70: return 'C'
+    if score >= 60: return 'D'
+    return 'F'`,
+    requirements: "Classifies 0–100 score into A/B/C/D/F. Raises ValueError for out-of-range input."
+  },
+  bank_account: {
+    code: `class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+        self.transactions = []
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.balance += amount
+        self.transactions.append(('deposit', amount))
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("Withdrawal must be positive")
+        if amount > self.balance:
+            raise ValueError("Insufficient funds")
+        self.balance -= amount
+        self.transactions.append(('withdraw', amount))
+
+    def get_balance(self):
+        return self.balance`,
+    requirements: "BankAccount supports deposit, withdraw, balance query. Deposits/withdrawals must be positive; withdrawal cannot exceed balance."
+  },
+  temperature_converter: {
+    code: `def celsius_to_fahrenheit(c): return (c * 9/5) + 32
+def fahrenheit_to_celsius(f): return (f - 32) * 5/9
+
+def celsius_to_kelvin(c):
+    if c < -273.15:
+        raise ValueError("Temperature below absolute zero")
+    return c + 273.15
+
+def kelvin_to_celsius(k):
+    if k < 0:
+        raise ValueError("Kelvin cannot be negative")
+    return k - 273.15`,
+    requirements: "Converts Celsius↔Fahrenheit↔Kelvin. Raises ValueError for temperatures below absolute zero."
+  }
+};
+
+// ── Real results from the notebook run (qwen2.5-coder:7b via Ollama, Windows) ─
+// Source: ai_test_cases_.pdf (full re-run with the corrected coverage and the mutation loop). Nothing here is estimated.
+//  - coverage: statement coverage of the program's source module only (--cov=<program>_src)
+//  - valid: passed / (passed + failed) as printed by run_tests()
+//  - mutation: mutmut via WSL2, import-based tests. AI_ONLY is missing for string_utils, grade_classifier and
+//    temperature_converter: the AI suite has a failing test, and mutmut needs a passing baseline
+//  - genTime: AI generation time in seconds; effort (manual / review time) and redundancy were not measured -> null
+//  - AI_HUMAN is not listed: the AI_HUMAN files are still untouched copies of the AI tests (0 corrections, no review time)
+const REAL_RESULTS = [
+  {program:"calculator",           condition:"MANUAL",  coverage:100,  mutation:60,   tests:10, valid:100, effort:null, redundant:null, genTime:0},
+  {program:"calculator",           condition:"AI_ONLY", coverage:100,  mutation:100,  tests:5,  valid:100, effort:null, redundant:null, genTime:181.22},
+  {program:"string_utils",         condition:"MANUAL",  coverage:100,  mutation:90.5, tests:10, valid:100, effort:null, redundant:null, genTime:0},
+  {program:"string_utils",         condition:"AI_ONLY", coverage:100,  mutation:null, tests:4,  valid:75,  effort:null, redundant:null, genTime:55.69},
+  {program:"grade_classifier",     condition:"MANUAL",  coverage:100,  mutation:66.7, tests:11, valid:100, effort:null, redundant:null, genTime:0},
+  {program:"grade_classifier",     condition:"AI_ONLY", coverage:100,  mutation:null, tests:4,  valid:75,  effort:null, redundant:null, genTime:57.18},
+  {program:"bank_account",         condition:"MANUAL",  coverage:100,  mutation:25.8, tests:9,  valid:100, effort:null, redundant:null, genTime:0},
+  {program:"bank_account",         condition:"AI_ONLY", coverage:100,  mutation:35.5, tests:7,  valid:100, effort:null, redundant:null, genTime:57.39},
+  {program:"temperature_converter",condition:"MANUAL",  coverage:100,  mutation:62.1, tests:10, valid:100, effort:null, redundant:null, genTime:0},
+  {program:"temperature_converter",condition:"AI_ONLY", coverage:88.9, mutation:null, tests:4,  valid:50,  effort:null, redundant:null, genTime:53.74},
+];
+
+let chartInstances = {};
+let sessionResults = [];
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// RUN PAGE
+// ══════════════════════════════════════════════════════════════════════════════
+function updateSourcePreview() {
+  const prog = document.getElementById('prog-select').value;
+  document.getElementById('source-preview').textContent = PROGRAMS[prog].code;
+}
+document.getElementById('prog-select').addEventListener('change', updateSourcePreview);
+updateSourcePreview();
+
+function log(msg, cls = '') {
+  const el = document.getElementById('run-log');
+  el.innerHTML += `<div class="${cls}">${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+async function runExperiment() {
+  const baseUrl  = (document.getElementById('ollama-url').value.trim() || 'http://localhost:11434').replace(/\/$/, '');
+  const model    = document.getElementById('ollama-model').value;
+  const progName = document.getElementById('prog-select').value;
+  const cond     = document.getElementById('cond-select').value;
+  const extra    = document.getElementById('prompt-extra').value.trim();
+
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Calling Ollama…';
+  document.getElementById('run-log').innerHTML = '';
+  document.getElementById('generated-card').style.display = 'none';
+  document.getElementById('run-metrics').style.display = 'none';
+
+  const prog = PROGRAMS[progName];
+
+  log(`[1/4] Checking Ollama at <b>${baseUrl}</b>…`, 'log-info');
+
+  // ── Step 1: ping Ollama ──────────────────────────────────────────────────
+  try {
+    const ping = await fetch(`${baseUrl}/api/tags`, { signal: AbortSignal.timeout(4000) });
+    if (!ping.ok) throw new Error(`Ollama responded with HTTP ${ping.status}`);
+    const tags = await ping.json();
+    const available = (tags.models || []).map(m => m.name);
+    const modelFound = available.some(m => m.startsWith(model.split(':')[0]));
+    if (modelFound) {
+      log(`Ollama OK — model <b>${model}</b> found ✓`, 'log-ok');
+    } else {
+      log(`⚠ Model <b>${model}</b> not found. Available: ${available.join(', ') || 'none'}`, 'log-err');
+      log(`→ Run <code>ollama pull ${model}</code> in a terminal, then retry.`, 'log-info');
+      btn.disabled = false;
+      btn.innerHTML = '▶ Generate via Ollama';
+      return;
+    }
+  } catch (e) {
+    log(`✗ Cannot reach Ollama at ${baseUrl}`, 'log-err');
+    log(`→ Open a terminal and run: <code>ollama serve</code>`, 'log-info');
+    log(`→ If using a different port, update the Base URL field above.`, 'log-info');
+    btn.disabled = false;
+    btn.innerHTML = '▶ Generate via Ollama';
+    return;
+  }
+
+  // ── Step 2: build prompt (same as notebook) ──────────────────────────────
+  const systemPrompt =
+    "You are an expert Python test engineer. " +
+    "Given source code and functional requirements, write pytest test functions. " +
+    "Output ONLY valid Python test functions starting with 'def test_'. " +
+    "Do NOT include the source code. Do NOT use markdown fences. " +
+    "Cover: normal inputs, boundary values, edge cases, and exception conditions.";
+
+  const userPrompt =
+    `Source code:\n${prog.code}\n\nRequirements:\n${prog.requirements}\n\n` +
+    `Write pytest test functions only. Do NOT redefine the source functions.` +
+    (extra ? `\n\n${extra}` : '');
+
+  log(`[2/4] Sending prompt to <b>${model}</b> for <b>${progName}</b>…`, 'log-info');
+  log(`ℹ This may take 47–93 seconds for qwen2.5-coder:7b on a CPU-only machine.`, 'log-info');
+
+  const t0 = performance.now();
+
+  try {
+    // ── Step 3: call Ollama /api/chat ──────────────────────────────────────
+    const response = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model:  model,
+        stream: false,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user',   content: userPrompt   },
+        ],
+        options: { temperature: 0.2 },
+      }),
+    });
+
+    if (!response.ok) {
+      const txt = await response.text().catch(() => '');
+      throw new Error(`Ollama returned HTTP ${response.status}: ${txt.slice(0, 200)}`);
+    }
+
+    const data    = await response.json();
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+
+    // ── Step 4: clean output (same as notebook write_test_file) ──────────
+    let generatedCode = data.message?.content ?? '';
+    generatedCode = generatedCode.replace(/```(?:python)?\n?/g, '').replace(/```/g, '').trim();
+
+    // Remove any source function re-definitions the model may have added
+    const srcFns = Array.from(prog.code.matchAll(/def (\w+)\(/g)).map(m => m[1]);
+    const cleanLines = [];
+    let skipping = false;
+    for (const line of generatedCode.split('\n')) {
+      const stripped = line.trim();
+      if (srcFns.some(fn => stripped.startsWith(`def ${fn}(`))) { skipping = true; }
+      if (skipping && stripped === '') { skipping = false; continue; }
+      if (!skipping) cleanLines.push(line);
+    }
+    generatedCode = cleanLines.join('\n').trim();
+
+    const testCount = (generatedCode.match(/def test_/g) || []).length;
+    log(`[3/4] Response received in <b>${elapsed}s</b> ✓`, 'log-ok');
+    log(`[4/4] <b>${testCount}</b> test functions generated.`, 'log-ok');
+
+    if (cond === 'ai_human') {
+      log(`⚠ AI+HUMAN condition: review and correct tests below before pasting into notebook.`, 'log-info');
+    }
+    log(`💡 Copy the tests → paste into your notebook → run pytest for real coverage metrics.`, 'log-info');
+
+    // ── Display output ──────────────────────────────────────────────────
+    document.getElementById('generated-code').textContent =
+      `# Source code (inline for reference)\n${prog.code}\n\n` +
+      `# Generated Tests — ${model} via Ollama\n${generatedCode}`;
+    document.getElementById('generated-card').style.display = 'block';
+
+    document.getElementById('m-tests').textContent = testCount;
+    document.getElementById('m-time').textContent  = elapsed + 's';
+    document.getElementById('m-valid').textContent = '— (run in notebook)';
+    document.getElementById('run-metrics').style.display = 'block';
+
+    // Save settings for next session
+    localStorage.setItem('ollama_url',   baseUrl);
+    localStorage.setItem('ollama_model', model);
+
+    sessionResults.push({ program: progName, condition: cond, model,
+                          tests: testCount, time: parseFloat(elapsed), code: generatedCode });
+
+  } catch (err) {
+    log(`✗ Error: ${err.message}`, 'log-err');
+    if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+      log(`→ Make sure <code>ollama serve</code> is running and CORS is not blocked.`, 'log-info');
+      log(`→ To bypass CORS, open the HTML via <code>python -m http.server 8080</code> instead of double-clicking.`, 'log-info');
+    }
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '▶ Generate via Ollama';
+}
+
+// Restore saved settings on load
+window.addEventListener('load', () => {
+  const savedUrl   = localStorage.getItem('ollama_url');
+  const savedModel = localStorage.getItem('ollama_model');
+  if (savedUrl)   document.getElementById('ollama-url').value   = savedUrl;
+  if (savedModel) {
+    const sel = document.getElementById('ollama-model');
+    for (const opt of sel.options) { if (opt.value === savedModel) { opt.selected = true; break; } }
+  }
+});
+
+function copyTests() {
+  navigator.clipboard.writeText(document.getElementById('generated-code').textContent);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════════════════════
+const COLORS = {
+  MANUAL:   { bg: 'rgba(167,139,250,.7)', border: '#a78bfa' },
+  AI_ONLY:  { bg: 'rgba(79,142,247,.7)',  border: '#4f8ef7' },
+  AI_HUMAN: { bg: 'rgba(52,211,153,.7)',  border: '#34d399' }
+};
+
+function avg(arr) { return arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1) : '—'; }
+
+function buildChart(id, type, labels, datasets, opts={}) {
+  if (chartInstances[id]) chartInstances[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  chartInstances[id] = new Chart(ctx, {
+    type, data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#2a2f45' } },
+        y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#2a2f45' }, ...opts }
+      }
+    }
+  });
+}
+
+function loadCSV() {
+  const raw = document.getElementById('csv-import').value.trim();
+  if (!raw) return;
+  const lines = raw.split('\n').filter(l => l.trim() && !l.startsWith('Format') && !l.startsWith('Example') && !l.startsWith('Paste'));
+  if (lines.length < 2) { alert('Need at least a header row and one data row.'); return; }
+
+  const headers = lines[0].split(',').map(h => h.trim());
+  const isEffort = headers.includes('ai_gen_time_s'); // df_effort format
+
+  const rows = lines.slice(1).map(l => {
+    const vals = l.split(',').map(v => v.trim());
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (vals[i] === undefined || vals[i] === '') ? null : (isNaN(vals[i]) ? vals[i] : parseFloat(vals[i])));
+
+    if (isEffort) {
+      // df_effort format: program, manual_tests, ai_tests, ai_gen_time_s, ai_manual_ratio
+      // Expand into two rows: MANUAL and AI_ONLY
+      return [
+        { program: obj.program, condition: 'MANUAL',  coverage: null, mutation: null,
+          tests: obj.manual_tests, valid: 100, effort: null, redundant: null, genTime: 0 },
+        { program: obj.program, condition: 'AI_ONLY', coverage: null, mutation: null,
+          tests: obj.ai_tests, valid: 100, effort: null, redundant: null, genTime: obj.ai_gen_time_s }
+      ];
+    } else {
+      // df format: program, condition, coverage_pct, passed, failed, total (+ optional mutation)
+      return [{
+        program:   obj.program,
+        condition: obj.condition,
+        coverage:  obj.coverage_pct ?? obj.coverage ?? null,
+        mutation:  obj.mutation_score ?? obj.mutation ?? null,
+        tests:     obj.total ?? obj.tests ?? 0,
+        valid:     obj.passed != null && obj.total > 0
+                     ? Math.round(obj.passed / obj.total * 100) : 100,
+        effort:    obj.effort ?? 0,
+        redundant: obj.redundant ?? null,
+        genTime:   obj.ai_gen_time_s ?? obj.genTime ?? 0,
+      }];
+    }
+  }).flat();
+
+  renderDashboard(rows);
+  const msg = document.getElementById('import-msg');
+  msg.textContent = `✓ Imported ${rows.length} rows from ${isEffort ? 'df_effort' : 'df'} format.`;
+  msg.style.display = 'block';
+}
+
+function loadNotebookResults() {
+  renderDashboard(REAL_RESULTS);
+}
+
+function renderDashboard(data) {
+  const progs = [...new Set(data.map(d => d.program))];
+  const conds = [...new Set(data.map(d => d.condition))];
+
+  // Summary metrics — only show conditions present in this dataset
+  const condIds = { MANUAL:'d-avg-cov-manual', AI_ONLY:'d-avg-cov-ai', AI_HUMAN:'d-avg-cov-aih' };
+  Object.entries(condIds).forEach(([c, id]) => {
+    const rows = data.filter(d => d.condition === c);
+    document.getElementById(id).textContent =
+      rows.length ? avg(rows.map(r => r.coverage)) + '%' : '—';
+  });
+
+  // Coverage chart
+  buildChart('chart-cov', 'bar', progs, conds.map(c => ({
+    label: c,
+    data: progs.map(p => data.find(d=>d.program===p&&d.condition===c)?.coverage ?? 0),
+    backgroundColor: (COLORS[c]||{bg:'rgba(148,163,184,.5)'}).bg,
+    borderColor: (COLORS[c]||{border:'#94a3b8'}).border, borderWidth:1, borderRadius:4
+  })), { min: 0, max: 100 });
+
+  // Mutation score — show N/A note if all null
+  const hasMut = data.some(d => d.mutation != null);
+  if (hasMut) {
+    buildChart('chart-mut', 'bar', progs, conds.map(c => ({
+      label: c,
+      data: progs.map(p => data.find(d=>d.program===p&&d.condition===c)?.mutation ?? null),
+      backgroundColor: (COLORS[c]||{bg:'rgba(148,163,184,.5)'}).bg,
+      borderColor: (COLORS[c]||{border:'#94a3b8'}).border, borderWidth:1, borderRadius:4
+    })), { min: 0, max: 100 });
+  } else {
+    const canvas = document.getElementById('chart-mut');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#64748b'; ctx.font = '13px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText('Import mutation scores from WSL2 notebook output', canvas.width/2, canvas.height/2);
+  }
+
+  // Test count
+  buildChart('chart-count', 'bar', progs, conds.map(c => ({
+    label: c,
+    data: progs.map(p => data.find(d=>d.program===p&&d.condition===c)?.tests ?? 0),
+    backgroundColor: (COLORS[c]||{bg:'rgba(148,163,184,.5)'}).bg,
+    borderColor: (COLORS[c]||{border:'#94a3b8'}).border, borderWidth:1, borderRadius:4
+  })));
+
+  // Generation time (AI only)
+  buildChart('chart-effort', 'bar', progs, [{
+    label: 'AI generation time (s)',
+    data: progs.map(p => data.find(d=>d.program===p&&d.condition==='AI_ONLY')?.genTime ?? 0),
+    backgroundColor: 'rgba(79,142,247,.7)', borderColor: '#4f8ef7', borderWidth:1, borderRadius:4
+  }]);
+
+  // Table
+  const tbody = document.getElementById('results-tbody');
+  tbody.innerHTML = data.map(row => `
+    <tr>
+      <td>${row.program}</td>
+      <td><span class="badge-cond badge-${row.condition==='MANUAL'?'manual':row.condition==='AI_ONLY'?'ai':'ai-h'}">${row.condition}</span></td>
+      <td>${row.coverage != null ? row.coverage+'%' : '—'}</td>
+      <td>${row.mutation != null ? row.mutation+'%' : '<span style="color:var(--amber)">N/A</span>'}</td>
+      <td>${row.tests}</td>
+      <td><span class="pill ${row.valid===100?'pill-green':row.valid>=85?'pill-amber':'pill-red'}">${row.valid}%</span></td>
+      <td>${row.effort > 0 ? row.effort+' min' : row.genTime > 0 ? row.genTime+'s (gen)' : '—'}</td>
+      <td>${row.redundant ?? '—'}</td>
+    </tr>`).join('');
+}
+
+function clearData() {
+  Object.values(chartInstances).forEach(c => c.destroy());
+  chartInstances = {};
+  ['d-avg-cov-manual','d-avg-cov-ai','d-avg-cov-aih'].forEach(id => document.getElementById(id).textContent = '—');
+  document.getElementById('results-tbody').innerHTML =
+    '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">Click "Load notebook results" to populate the dashboard</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PLANNER
+// ══════════════════════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  { id: 'q1', q: 'Will the comparison use equal time, equal number of tests, or unrestricted completion?',
+    hint: 'Unrestricted is most realistic but report effectiveness and efficiency separately.',
+    options: ['Equal time', 'Equal test count', 'Unrestricted (report both separately)'] },
+  { id: 'q2', q: 'Who will write the manual tests?',
+    hint: 'Ideally a peer developer with similar experience to control for skill bias.',
+    options: ['The researcher', 'A peer developer', 'A recruited student volunteer'] },
+  { id: 'q3', q: 'Will every condition receive the same source code and requirements?',
+    hint: 'Yes — this is essential for a fair comparison.',
+    options: ['Yes — identical inputs', 'No — AI gets code only', 'No — human gets requirements only'] },
+  { id: 'q4', q: 'How will invalid, non-executable, flaky, or redundant tests be counted?',
+    hint: 'Count separately; do not exclude them from total — they affect the valid-rate metric.',
+    options: ['Excluded from analysis', 'Counted separately as invalid', 'Flagged but included in totals'] },
+  { id: 'q5', q: 'Which mutation tool will be used?',
+    hint: 'Your notebook uses mutmut via WSL2 — Linux venv at /home/hp/mutmut-env, project at /mnt/d/AITests/experiment_outputs.',
+    options: ['mutmut via WSL2 (current setup)', 'cosmic-ray (Windows-compatible)', 'Manual mutation'] },
+  { id: 'q6', q: 'Will equivalent mutants be identified or excluded?',
+    hint: 'Identifying equivalents is hard and time-consuming — mark them as "not assessed" is acceptable.',
+    options: ['Identified and excluded', 'Not assessed (noted as limitation)', 'Approximated using heuristics'] },
+  { id: 'q7', q: 'How will developer effort for reviewing AI-generated tests be measured?',
+    hint: 'Stopwatch + task log is the simplest approach for a small study.',
+    options: ['Stopwatch + manual log', 'IDE activity tracking', 'Post-hoc estimation'] },
+  { id: 'q8', q: 'How many programs are needed?',
+    hint: 'Supervisor recommends 3–5 small programs to keep the study feasible.',
+    options: ['3 programs', '4 programs', '5 programs'] },
+  { id: 'q9', q: 'Will AI-generated tests be run once or across repeated model runs?',
+    hint: 'Single run is simpler; if repeated, average across runs and report variance.',
+    options: ['Single run', '3 runs, report average', '5 runs, report mean ± SD'] },
+  { id: 'q10', q: 'How will prompt and model variability be controlled?',
+    hint: 'Fix both: one system prompt, one model version across all programs.',
+    options: ['Fixed prompt + fixed model', 'Varied prompts (ablation study)', 'Multiple models compared'] }
+];
+
+const SCOPE_ITEMS = [
+  { id: 's1', text: '5 small Python programs (calculator, string_utils, grade_classifier, bank_account, temperature_converter)', done: true },
+  { id: 's2', text: 'One testing framework: pytest (with pytest-cov)', done: true },
+  { id: 's3', text: 'Mutation testing: mutmut via WSL2 (D:\\AITests\\experiment_outputs)', done: false },
+  { id: 's4', text: 'Fixed model: qwen2.5-coder:7b via Ollama (notebook + app — consistent)', done: true },
+  { id: 's5', text: 'Three conditions supported in tooling (notebook 6b + AI_HUMAN tab); AI_HUMAN review sessions still to run', done: true },
+  { id: 's6', text: 'Core metrics: coverage_pct, passed/failed, valid_rate, ai_gen_time_s', done: true },
+  { id: 's7', text: 'Effort metric: ai_gen_time_s (generation) + manual timing (pending)', done: false },
+  { id: 's8', text: 'Human tester recruited for MANUAL condition', done: false },
+];
+
+function buildPlanner() {
+  const saved = JSON.parse(localStorage.getItem('planner_answers') || '{}');
+  const savedScope = JSON.parse(localStorage.getItem('planner_scope') || '{}');
+
+  document.getElementById('questions-list').innerHTML = QUESTIONS.map(q => `
+    <div class="check-item">
+      <div style="flex:1">
+        <label for="${q.id}" style="font-size:13px;color:var(--text);font-weight:600;margin-bottom:6px">${q.q}</label>
+        <div class="hint">${q.hint}</div>
+        <select id="${q.id}" style="margin-top:8px;max-width:400px">
+          <option value="">— Select your answer —</option>
+          ${q.options.map(o => `<option value="${o}" ${saved[q.id]===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('scope-list').innerHTML = SCOPE_ITEMS.map(s => `
+    <div class="check-item">
+      <input type="checkbox" id="${s.id}" ${savedScope[s.id] !== undefined ? (savedScope[s.id] ? 'checked' : '') : (s.done ? 'checked' : '')}>
+      <label for="${s.id}">${s.text}</label>
+    </div>`).join('');
+}
+
+function saveDecisions() {
+  const answers = {};
+  QUESTIONS.forEach(q => { answers[q.id] = document.getElementById(q.id).value; });
+  localStorage.setItem('planner_answers', JSON.stringify(answers));
+
+  const scope = {};
+  SCOPE_ITEMS.forEach(s => { scope[s.id] = document.getElementById(s.id).checked; });
+  localStorage.setItem('planner_scope', JSON.stringify(scope));
+
+  alert('Decisions saved locally.');
+}
+
+function exportDecisions() {
+  let out = '=== STUDY DESIGN DECISIONS ===\n\n';
+  QUESTIONS.forEach(q => {
+    const val = document.getElementById(q.id).value || '[Not decided]';
+    out += `Q: ${q.q}\nA: ${val}\n\n`;
+  });
+  out += '\n=== SCOPE CHECKLIST ===\n\n';
+  SCOPE_ITEMS.forEach(s => {
+    const checked = document.getElementById(s.id).checked;
+    out += `[${checked?'x':' '}] ${s.text}\n`;
+  });
+
+  const blob = new Blob([out], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'study_design_decisions.txt';
+  a.click();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// AI_HUMAN TAB
+// ══════════════════════════════════════════════════════════════════════════════
+// ── AI_HUMAN: corrections counter (text-level diff of test functions) ─────────
+function ahScan(line, onChar) {
+  // walks a line outside of string literals; onChar(c, i) returns 'stop' to end the scan
+  let q = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) {
+      if (c === '\\') { i++; }
+      else if (c === q) { q = null; }
+    } else if (c === '"' || c === "'") {
+      q = c;
+    } else if (onChar(c, i) === 'stop') {
+      return;
+    }
+  }
+}
+
+function ahStripComment(line) {
+  let cut = line.length;
+  ahScan(line, (c, i) => { if (c === '#') { cut = i; return 'stop'; } });
+  return line.slice(0, cut).replace(/\s+$/, '');
+}
+
+function ahSplitSemis(line) {
+  const parts = [];
+  let last = 0;
+  ahScan(line, (c, i) => { if (c === ';') { parts.push(line.slice(last, i)); last = i + 1; } });
+  parts.push(line.slice(last));
+  return parts.map(s => s.trim()).filter(Boolean);
+}
+
+function ahNormalize(block) {
+  const lines = block.map(ahStripComment).filter(l => l.trim() !== '');
+  const m = lines[0].trim().match(/^def\s+test_\w*\s*(\([^)]*\))\s*(?:->\s*[^:]+)?:\s*(.*)$/);
+  const sig  = m ? 'def _' + m[1] + ':' : lines[0].trim().replace(/^def\s+test_\w*/, 'def _');
+  const rest = m ? [m[2], ...lines.slice(1)] : lines.slice(1);
+  const stmts = [];
+  rest.forEach(l => ahSplitSemis(l.trim()).forEach(s => stmts.push(s.replace(/\s+/g, ' '))));
+  return { fp: [sig, ...stmts].join('\n'), asserts: stmts.filter(s => /^assert\b/.test(s)).sort() };
+}
+
+function ahParseTests(text) {
+  const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+  const tests = {};
+  let i = 0;
+  while (i < lines.length) {
+    const m = lines[i].match(/^def\s+(test_\w*)\s*\(/);
+    if (!m) { i++; continue; }
+    const block = [lines[i]];
+    i++;
+    while (i < lines.length && (lines[i].trim() === '' || /^\s/.test(lines[i]))) { block.push(lines[i]); i++; }
+    tests[m[1]] = ahNormalize(block);
+  }
+  return tests;
+}
+
+function ahDiff(baseText, humanText) {
+  const base = ahParseTests(baseText), human = ahParseTests(humanText);
+  let unchanged = 0, modified = 0, assertionFixes = 0;
+  const modifiedNames = [];
+  Object.keys(base).forEach(n => {
+    if (!(n in human)) return;
+    if (base[n].fp === human[n].fp) { unchanged++; return; }
+    modified++; modifiedNames.push(n);
+    if (JSON.stringify(base[n].asserts) !== JSON.stringify(human[n].asserts)) assertionFixes++;
+  });
+  let removed = Object.keys(base).filter(n => !(n in human));
+  let added   = Object.keys(human).filter(n => !(n in base));
+  // a removed test whose body re-appears under a new name is a rename, not a correction
+  let renamed = 0;
+  const removedByFp = {};
+  removed.forEach(n => { removedByFp[base[n].fp] = n; });
+  added.slice().forEach(n => {
+    const r = removedByFp[human[n].fp];
+    if (r !== undefined) {
+      renamed++;
+      added   = added.filter(x => x !== n);
+      removed = removed.filter(x => x !== r);
+      delete removedByFp[human[n].fp];
+    }
+  });
+  const nBase = Object.keys(base).length, nHuman = Object.keys(human).length;
+  const corrections = modified + removed.length + added.length;
+  return {
+    tests_ai: nBase, tests_aihuman: nHuman, unchanged, modified, assertion_fixes: assertionFixes,
+    removed: removed.length, added: added.length, renamed, corrections,
+    correction_rate_pct: nBase ? Math.round(1000 * corrections / nBase) / 10 : null,
+    names: { modified: modifiedNames, removed, added },
+  };
+}
+
+// ── AI_HUMAN: storage helpers ─────────────────────────────────────────────────
+function ahLoad(key, dflt) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v === null ? dflt : v; } catch (e) { return dflt; }
+}
+function ahSave(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ }
+}
+function ahLocalIso(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function ahEsc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function ahDownload(filename, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = filename;
+  a.click();
+}
+
+let ahLastDiff = null;
+let ahTimer = null;
+
+// ── Review timer ──────────────────────────────────────────────────────────────
+function ahRenderInfo() {
+  const p = document.getElementById('ah-program').value;
+  document.getElementById('ah-req').textContent = 'Requirements: ' + PROGRAMS[p].requirements;
+  document.getElementById('ah-info').textContent = PROGRAMS[p].code;
+}
+
+function ahStart() {
+  const program  = document.getElementById('ah-program').value;
+  const reviewer = document.getElementById('ah-reviewer').value.trim() || 'reviewer_1';
+  const running  = ahLoad('ah_running', {});
+  if (running[program]) { alert(`A review of "${program}" is already running. Stop or cancel it first.`); return; }
+  running[program] = { start: ahLocalIso(new Date()), reviewer };
+  ahSave('ah_running', running);
+  ahSave('ah_reviewer', reviewer);
+  ahRenderRunning();
+}
+
+function ahElapsedMin(startIso) {
+  return Math.round((Date.now() - new Date(startIso).getTime()) / 600) / 100;
+}
+
+function ahStop(program) {
+  const running = ahLoad('ah_running', {});
+  const r = running[program];
+  if (!r) return;
+  const notesEl = document.getElementById('ah-notes-' + program);
+  const log = ahLoad('ah_log', []);
+  log.push({ program, reviewer: r.reviewer, start: r.start, stop: ahLocalIso(new Date()),
+             minutes: ahElapsedMin(r.start), notes: notesEl ? notesEl.value.trim() : '' });
+  delete running[program];
+  ahSave('ah_log', log);
+  ahSave('ah_running', running);
+  ahRenderRunning(); ahRenderLog(); ahRenderResults();
+}
+
+function ahCancel(program) {
+  const running = ahLoad('ah_running', {});
+  delete running[program];
+  ahSave('ah_running', running);
+  ahRenderRunning();
+}
+
+function ahRenderRunning() {
+  const running = ahLoad('ah_running', {});
+  const keys = Object.keys(running);
+  const el = document.getElementById('ah-running');
+  if (!keys.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--muted)">No review running.</div>';
+  } else {
+    el.innerHTML = keys.map(p => `
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="min-width:170px"><strong>${ahEsc(p)}</strong>
+          <div style="font-size:11px;color:var(--muted)">${ahEsc(running[p].reviewer)} · since ${ahEsc(running[p].start)}</div></div>
+        <div style="font-family:var(--mono);font-size:22px" data-ah-start="${ahEsc(running[p].start)}">0.00 min</div>
+        <input type="text" id="ah-notes-${ahEsc(p)}" placeholder="notes (optional)" style="flex:1;min-width:160px" />
+        <button class="btn btn-primary" onclick="ahStop('${ahEsc(p)}')">■ Stop &amp; log</button>
+        <button class="btn btn-ghost" onclick="ahCancel('${ahEsc(p)}')">Cancel</button>
+      </div>`).join('');
+  }
+  ahTickNow();
+  if (keys.length && !ahTimer) ahTimer = setInterval(ahTickNow, 1000);
+  if (!keys.length && ahTimer) { clearInterval(ahTimer); ahTimer = null; }
+}
+
+function ahTickNow() {
+  document.querySelectorAll('[data-ah-start]').forEach(n => {
+    n.textContent = ahElapsedMin(n.getAttribute('data-ah-start')).toFixed(2) + ' min';
+  });
+}
+
+function ahRenderLog() {
+  const log = ahLoad('ah_log', []);
+  document.getElementById('ah-log-body').innerHTML = log.length
+    ? log.map(r => `<tr><td>${ahEsc(r.program)}</td><td>${ahEsc(r.reviewer)}</td><td>${ahEsc(r.start)}</td>
+        <td>${ahEsc(r.stop)}</td><td>${Number(r.minutes).toFixed(2)}</td><td>${ahEsc(r.notes)}</td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">No review logged yet</td></tr>';
+  const tot = ahReviewTotals();
+  const parts = Object.keys(tot).map(p => `${ahEsc(p)}: <strong style="color:var(--text)">${tot[p].toFixed(2)} min</strong>`);
+  document.getElementById('ah-log-totals').innerHTML = parts.length ? 'Total per program — ' + parts.join(' · ') : '';
+}
+
+function ahReviewTotals() {
+  const tot = {};
+  ahLoad('ah_log', []).forEach(r => { tot[r.program] = (tot[r.program] || 0) + Number(r.minutes || 0); });
+  return tot;
+}
+
+function ahExportLog() {
+  const log = ahLoad('ah_log', []);
+  if (!log.length) { alert('Nothing to export yet.'); return; }
+  const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const rows = ['program,reviewer,start,stop,minutes,notes']
+    .concat(log.map(r => [r.program, r.reviewer, r.start, r.stop, r.minutes, r.notes].map(q).join(',')));
+  ahDownload('aihuman_time_log.csv', rows.join('\n') + '\n');
+}
+
+function ahClearLog() {
+  if (confirm('Delete the whole review time log?')) { ahSave('ah_log', []); ahRenderLog(); ahRenderResults(); }
+}
+
+// ── Corrections counter ───────────────────────────────────────────────────────
+function ahCount() {
+  const base = document.getElementById('ah-baseline').value;
+  const human = document.getElementById('ah-reviewed').value;
+  const out = document.getElementById('ah-count-result');
+  if (!/def\s+test_/.test(base) || !/def\s+test_/.test(human)) {
+    out.innerHTML = '<div style="color:var(--red);font-size:13px">Both boxes must contain at least one <code>def test_*</code> function.</div>';
+    ahLastDiff = null; document.getElementById('ah-save-btn').disabled = true; return;
+  }
+  const d = ahDiff(base, human);
+  ahLastDiff = Object.assign({ program: document.getElementById('ah-cprog').value }, d);
+  document.getElementById('ah-save-btn').disabled = false;
+  const box = (v, l) => `<div class="metric"><div class="metric-val">${v}</div><div class="metric-label">${l}</div></div>`;
+  const list = (title, arr) => arr.length
+    ? `<div style="font-size:12px;margin-top:8px"><strong>${title}:</strong> <code>${arr.map(ahEsc).join(', ')}</code></div>` : '';
+  out.innerHTML = `
+    <div class="grid3" style="grid-template-columns:repeat(4,1fr)">
+      ${box(d.tests_ai, 'Tests (AI baseline)')}${box(d.tests_aihuman, 'Tests (AI_HUMAN)')}
+      ${box(d.corrections, 'Corrections')}${box(d.correction_rate_pct === null ? '—' : d.correction_rate_pct + '%', 'Correction rate')}
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:10px">
+      unchanged ${d.unchanged} · modified ${d.modified} (of which assertion fixes ${d.assertion_fixes}) ·
+      removed ${d.removed} · added ${d.added} · renamed ${d.renamed} (renames are not counted as corrections)
+    </div>
+    ${list('Modified', d.names.modified)}${list('Removed', d.names.removed)}${list('Added', d.names.added)}`;
+}
+
+function ahSaveCorr() {
+  if (!ahLastDiff) return;
+  const rows = ahLoad('ah_corr', {});
+  const prev = rows[ahLastDiff.program] || {};
+  const d = ahLastDiff;
+  rows[d.program] = Object.assign({}, prev, {
+    program: d.program, tests_ai: d.tests_ai, tests_aihuman: d.tests_aihuman, unchanged: d.unchanged,
+    modified: d.modified, assertion_fixes: d.assertion_fixes, removed: d.removed, added: d.added,
+    renamed: d.renamed, corrections: d.corrections, correction_rate_pct: d.correction_rate_pct,
+  });
+  ahSave('ah_corr', rows);
+  ahRenderResults();
+}
+
+// ── Results: import, table, charts ────────────────────────────────────────────
+function ahImport() {
+  const raw = document.getElementById('ah-import').value.trim();
+  const msg = document.getElementById('ah-import-msg');
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) { alert('Need a header row and at least one data row.'); return; }
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  if (!headers.includes('program')) { alert('The header must contain a "program" column.'); return; }
+  const rows = ahLoad('ah_corr', {});
+  let n = 0;
+  lines.slice(1).forEach(l => {
+    const vals = l.split(',').map(v => v.trim());
+    const o = {};
+    headers.forEach((h, i) => {
+      if (h === 'program') { o.program = vals[i]; return; }
+      const x = parseFloat(vals[i]);
+      o[h] = isNaN(x) ? null : x;
+    });
+    if (o.program && PROGRAMS[o.program]) { rows[o.program] = Object.assign({}, rows[o.program] || {}, o); n++; }
+  });
+  ahSave('ah_corr', rows);
+  msg.textContent = `✓ Imported ${n} row(s).`;
+  msg.style.display = 'block';
+  ahRenderResults();
+}
+
+function ahClearResults() {
+  if (confirm('Delete the corrections and imported results?')) { ahSave('ah_corr', {}); ahRenderResults(); }
+}
+
+function ahChart(id, labels, datasets) {
+  if (chartInstances[id]) chartInstances[id].destroy();
+  chartInstances[id] = new Chart(document.getElementById(id).getContext('2d'), {
+    type: 'bar', data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#2a2f45' } },
+        y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#2a2f45' } },
+      },
+    },
+  });
+}
+
+function ahRenderResults() {
+  const corr = ahLoad('ah_corr', {});
+  const tot  = ahReviewTotals();
+  const progs = Object.keys(PROGRAMS).filter(p => corr[p] || tot[p] !== undefined);
+  const val = (v, f) => (v === null || v === undefined || isNaN(v)) ? '—' : (f ? Number(v).toFixed(f) : v);
+  document.getElementById('ah-results-body').innerHTML = progs.length
+    ? progs.map(p => {
+        const r = corr[p] || {};
+        const review = tot[p] !== undefined ? tot[p] : r.review_min;
+        return `<tr><td>${ahEsc(p)}</td><td>${val(r.tests_ai)}</td><td>${val(r.tests_aihuman)}</td><td>${val(r.modified)}</td>
+          <td>${val(r.assertion_fixes)}</td><td>${val(r.removed)}</td><td>${val(r.added)}</td>
+          <td><strong>${val(r.corrections)}</strong></td><td>${r.correction_rate_pct == null ? '—' : r.correction_rate_pct + '%'}</td>
+          <td>${val(r.ai_gen_time_s, 1)}</td><td>${val(review, 2)}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:18px">No data yet — count corrections, log a review, or import the notebook CSV</td></tr>';
+
+  const emptyChart = id => {
+    if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+    const c = document.getElementById(id), g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    g.fillStyle = '#64748b'; g.font = '13px Segoe UI'; g.textAlign = 'center';
+    g.fillText('No data yet', c.width / 2, c.height / 2);
+  };
+  if (!progs.length) { emptyChart('chart-ah-corr'); emptyChart('chart-ah-effort'); return; }
+
+  const num = v => (v === null || v === undefined || isNaN(v)) ? 0 : Number(v);
+  ahChart('chart-ah-corr', progs, [
+    { label: 'Modified', data: progs.map(p => num((corr[p] || {}).modified)), backgroundColor: 'rgba(251,191,36,.75)' },
+    { label: 'Removed',  data: progs.map(p => num((corr[p] || {}).removed)),  backgroundColor: 'rgba(248,113,113,.75)' },
+    { label: 'Added',    data: progs.map(p => num((corr[p] || {}).added)),    backgroundColor: 'rgba(52,211,153,.75)' },
+  ]);
+  ahChart('chart-ah-effort', progs, [
+    { label: 'AI generation (min)', data: progs.map(p => Math.round(100 * num((corr[p] || {}).ai_gen_time_s) / 60) / 100), backgroundColor: 'rgba(79,142,247,.75)' },
+    { label: 'Human review (min)',  data: progs.map(p => num(tot[p] !== undefined ? tot[p] : (corr[p] || {}).review_min)), backgroundColor: 'rgba(167,139,250,.75)' },
+  ]);
+}
+
+// ── Run tab → AI_HUMAN ────────────────────────────────────────────────────────
+function sendToAIHuman() {
+  const last = sessionResults[sessionResults.length - 1];
+  if (!last) { alert('Generate tests first.'); return; }
+  document.getElementById('ah-baseline').value = last.code;
+  document.getElementById('ah-cprog').value = last.program;
+  document.getElementById('ah-program').value = last.program;
+  ahRenderInfo();
+  showPage('aihuman', document.querySelector(".tab[onclick*='aihuman']"));
+}
+
+function ahInit() {
+  const opts = Object.keys(PROGRAMS).map(p => `<option value="${p}">${p}</option>`).join('');
+  document.getElementById('ah-program').innerHTML = opts;
+  document.getElementById('ah-cprog').innerHTML = opts;
+  const saved = ahLoad('ah_reviewer', null);
+  if (saved) document.getElementById('ah-reviewer').value = saved;
+  ahRenderInfo(); ahRenderRunning(); ahRenderLog(); ahRenderResults();
+}
+
+// Init
+buildPlanner();
+ahInit();
+</script>
+</body>
+</html>

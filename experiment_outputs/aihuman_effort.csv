@@ -1,0 +1,6 @@
+program,tests_ai,tests_aihuman,unchanged,modified,assertion_fixes,removed,added,renamed,corrections,correction_rate_pct,ai_gen_time_s,review_min,total_min
+calculator,13,13,13,0,0,0,0,0,0,0.0,129.8,,
+string_utils,4,4,4,0,0,0,0,0,0,0.0,47.8,3.11,3.91
+grade_classifier,4,4,4,0,0,0,0,0,0,0.0,45.2,,
+bank_account,8,8,8,0,0,0,0,0,0,0.0,62.3,,
+temperature_converter,4,4,4,0,0,0,0,0,0,0.0,49.3,,

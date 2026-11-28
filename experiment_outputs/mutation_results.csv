@@ -1,0 +1,16 @@
+program,condition,test_file,total_mutants,killed,survived,not_checked,timeout,suspicious,skipped,type_checked,mutation_score
+calculator,MANUAL,test_manual_calculator.py,10,6,4,0,0,0,0,0,60.0
+calculator,AI_ONLY,test_ai_calculator.py,10,6,4,0,0,0,0,0,60.0
+calculator,AI_HUMAN,test_aihuman_calculator.py,10,6,4,0,0,0,0,0,60.0
+string_utils,MANUAL,test_manual_string_utils.py,21,19,2,0,0,0,0,0,90.47619047619048
+string_utils,AI_ONLY,test_ai_string_utils.py,21,19,2,0,0,0,0,0,90.47619047619048
+string_utils,AI_HUMAN,test_aihuman_string_utils.py,21,19,2,0,0,0,0,0,90.47619047619048
+grade_classifier,MANUAL,test_manual_grade_classifier.py,27,18,9,0,0,0,0,0,66.66666666666666
+grade_classifier,AI_ONLY,test_ai_grade_classifier.py,27,22,5,0,0,0,0,0,81.48148148148148
+grade_classifier,AI_HUMAN,test_aihuman_grade_classifier.py,27,22,5,0,0,0,0,0,81.48148148148148
+bank_account,MANUAL,test_manual_bank_account.py,31,8,23,0,0,0,0,0,25.806451612903224
+bank_account,AI_ONLY,test_ai_bank_account.py,31,8,23,0,0,0,0,0,25.806451612903224
+bank_account,AI_HUMAN,test_aihuman_bank_account.py,31,8,23,0,0,0,0,0,25.806451612903224
+temperature_converter,MANUAL,test_manual_temperature_converter.py,29,18,11,0,0,0,0,0,62.06896551724138
+temperature_converter,AI_ONLY,test_ai_temperature_converter.py,29,21,8,0,0,0,0,0,72.41379310344827
+temperature_converter,AI_HUMAN,test_aihuman_temperature_converter.py,29,21,8,0,0,0,0,0,72.41379310344827
