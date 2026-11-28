@@ -1,4 +1,4 @@
-# AI-Generated Test Cases: Productivity Versus Test Quality
+# AI-Generated Test Cases: Generation Efficiency and Test Quality in a Local Open-Weight Model
 
 A small, reproducible experiment that compares three kinds of unit-test suites for five Python programs:
 
