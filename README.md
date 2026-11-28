@@ -182,4 +182,8 @@ Open the file in a browser (double-click). Tabs:
 
 ## How to cite / contact
 
-`[TO COMPLETE: author, affiliation (Université de l'Assomption au Congo, Butembo, DRC), repository link, license]`
+**Cite**: Moise Kambale Kasambya, University of the Philippines Diliman,Philippines,https://github.com/KasMoise/ai-generated
+**Contact**:mkkambale@up.edu.ph / kasambya@uaconline.edu.cd
+**Licence**: The repository code is licensed under the terms in LICENSE.
+
+
