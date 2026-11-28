@@ -41,7 +41,7 @@ The project contains a Jupyter notebook (the experiment), an HTML companion app,
   python3 -m venv ~/mutmut-env
   ~/mutmut-env/bin/pip install mutmut pytest
   ```
-- Versions used: `[TO COMPLETE: Python, pytest, pytest-cov, mutmut, Ollama, OS, CPU/RAM/GPU]`.
+- Versions used: `CPU @ 1.00GHz (8CPUs), RAM: 12 Go, Python 3.12.13, pytest 9.1.1, pytest-cov 7.1.0, mutmut 3.8.0, and Ollama 0.40.18`.
 
 > If the `pip install` cell does not install into the right environment, use `!{sys.executable} -m pip install ...` so that packages go into the active kernel.
 
@@ -182,8 +182,8 @@ Open the file in a browser (double-click). Tabs:
 
 ## How to cite / contact
 
-**Cite**: Moise Kambale Kasambya, University of the Philippines Diliman,Philippines,https://github.com/KasMoise/ai-generated
-**Contact**:mkkambale@up.edu.ph / kasambya@uaconline.edu.cd
-**Licence**: The repository code is licensed under the terms in LICENSE.
+- **Cite**: Moise Kambale Kasambya, University of the Philippines Diliman,Philippines,https://github.com/KasMoise/ai-generated
+- **Contact**:mkkambale@up.edu.ph / kasambya@uaconline.edu.cd
+- **Licence**: The repository code is licensed under the terms in LICENSE.
 
 
